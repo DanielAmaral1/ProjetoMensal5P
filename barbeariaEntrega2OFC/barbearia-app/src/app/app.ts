@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Config } from '../config';
 
 @Component({
   selector: 'app-root',
@@ -11,7 +12,7 @@ export class AppComponent implements OnInit {
   clientes: any[] = [];
   cliente = { nome: '', celular: '', email: '' };
   backendStatus = false;
-  private apiUrl = 'http://localhost:8080/api/clientes';
+  private readonly apiUrl = `${Config.BACKEND_URL}/clientes`;
 
   constructor(private http: HttpClient) {}
 

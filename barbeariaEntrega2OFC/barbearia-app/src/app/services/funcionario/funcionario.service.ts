@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Funcionario } from '../../model/funcionarios/funcionario.model';
+import { Config } from '../../../config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FuncionarioService {
+  private readonly apiUrl = `${Config.BACKEND_URL}/funcionarios`;
 
-  private apiUrl = 'http://localhost:8086/api/funcionarios';
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   save(funcionario: Funcionario): Observable<Funcionario> {
     return this.http.post<Funcionario>(this.apiUrl, funcionario);

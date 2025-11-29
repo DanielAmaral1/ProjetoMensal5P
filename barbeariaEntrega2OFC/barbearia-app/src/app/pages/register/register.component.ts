@@ -2,16 +2,18 @@ import { Component, inject } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { Config } from '../../../config';
 
 @Component({
   selector: 'app-register',
   standalone: false,
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.css']
+  styleUrls: ['./register.component.css'],
 })
 export class RegisterComponent {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly apiUrl = `${Config.BACKEND_URL}/auth/register`;
 
   nome = '';
   celular = '';
@@ -41,10 +43,10 @@ export class RegisterComponent {
       nome: this.nome,
       celular: this.celular,
       email: this.email,
-      password: this.password
+      password: this.password,
     };
 
-    this.http.post('http://localhost:8086/api/auth/register', registerData).subscribe({
+    this.http.post(this.apiUrl, registerData).subscribe({
       next: () => {
         this.successMessage = 'Conta criada com sucesso! Redirecionando para login...';
         setTimeout(() => {
@@ -58,7 +60,7 @@ export class RegisterComponent {
       },
       complete: () => {
         this.isSubmitting = false;
-      }
+      },
     });
   }
 

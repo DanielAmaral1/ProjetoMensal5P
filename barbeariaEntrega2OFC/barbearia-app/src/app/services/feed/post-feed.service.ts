@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PostFeed, ComentarioFeed } from '../../model/feed/post-feed.model';
+import { Config } from '../../../config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PostFeedService {
+  private readonly apiUrl = `${Config.BACKEND_URL}/feed`;
 
-  private apiUrl = 'http://localhost:8086/api/feed';
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   save(post: PostFeed): Observable<PostFeed> {
     return this.http.post<PostFeed>(this.apiUrl, post);
@@ -32,8 +32,6 @@ export class PostFeedService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-
-
   findByAutor(idCliente: number): Observable<PostFeed[]> {
     return this.http.get<PostFeed[]>(`${this.apiUrl}/autor/${idCliente}`);
   }
@@ -45,6 +43,4 @@ export class PostFeedService {
   curtirPost(id: number): Observable<PostFeed> {
     return this.http.post<PostFeed>(`${this.apiUrl}/${id}/curtir`, {});
   }
-
 }
-

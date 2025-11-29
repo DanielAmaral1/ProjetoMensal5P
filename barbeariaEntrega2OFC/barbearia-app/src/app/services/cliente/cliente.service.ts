@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Cliente } from '../../model/clientes/cliente.model';
+import { Config } from '../../../config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ClienteService {
+  private readonly apiUrl = `${Config.BACKEND_URL}/clientes`;
 
-  private apiUrl = 'http://localhost:8086/api/clientes';
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   save(cliente: Cliente): Observable<Cliente> {
     return this.http.post<Cliente>(this.apiUrl, cliente);
@@ -35,8 +35,6 @@ export class ClienteService {
   buscarPorNome(nome: string): Observable<Cliente[]> {
     return this.http.get<Cliente[]>(`${this.apiUrl}/by-nome?nome=${nome}`);
   }
-
-
 
   pesquisarGlobal(termo: string): Observable<Cliente[]> {
     return this.http.get<Cliente[]>(`${this.apiUrl}/pesquisar?termo=${termo}`);

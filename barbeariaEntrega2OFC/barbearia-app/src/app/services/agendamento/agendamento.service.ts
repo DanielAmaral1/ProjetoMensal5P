@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Agendamento } from '../../model/agendamentos/agendamento.model';
+import { Config } from '../../../config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AgendamentoService {
 
-  private apiUrl = 'http://localhost:8086/api/agendamentos';
+  private readonly apiUrl = `${Config.BACKEND_URL}/agendamentos`;
 
   constructor(private http: HttpClient) { }
 

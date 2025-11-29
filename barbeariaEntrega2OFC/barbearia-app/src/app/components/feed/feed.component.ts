@@ -9,29 +9,27 @@ import { Cliente } from '../../model/clientes/cliente.model';
   selector: 'app-feed',
   standalone: false,
   templateUrl: './feed.component.html',
-  styleUrls: ['./feed.component.css']
+  styleUrls: ['./feed.component.css'],
 })
 export class FeedComponent implements OnInit {
   mostrarFormulario = false;
   editandoPost = false;
   postEditandoId?: number;
-  
+
   post: PostFeed = {
     conteudo: '',
     autor: { id_cliente: 0, nome: '' },
-    curtidas: 0
+    curtidas: 0,
   };
-  
+
   posts: PostFeed[] = [];
   postsFiltrados: PostFeed[] = [];
   clientes: Cliente[] = [];
   termoPesquisa: string = '';
-  
 
-  
   erros = {
     conteudo: '',
-    autor: ''
+    autor: '',
   };
 
   constructor(
@@ -39,19 +37,19 @@ export class FeedComponent implements OnInit {
     private clienteService: ClienteService,
     private authService: AuthService
   ) {}
-  
+
   isAdmin(): boolean {
     return this.authService.isAdmin();
   }
-  
+
   isCliente(): boolean {
     return this.authService.isCliente();
   }
-  
+
   getClienteId(): number | null {
     return this.authService.getClienteId();
   }
-  
+
   ngOnInit() {
     this.carregarPosts();
     this.carregarClientes();
@@ -74,7 +72,7 @@ export class FeedComponent implements OnInit {
   buscarClienteRoute48() {
     this.clienteService.findAll().subscribe({
       next: (clientes) => {
-        let route48 = clientes.find(c => c.nome === 'Route 48');
+        let route48 = clientes.find((c) => c.nome === 'Route 48');
         if (route48) {
           this.post.autor = { id_cliente: route48.id_cliente || 0, nome: 'Route 48' };
         } else {
@@ -84,7 +82,7 @@ export class FeedComponent implements OnInit {
       },
       error: () => {
         this.post.autor = { id_cliente: 1, nome: 'Route 48' }; // Fallback
-      }
+      },
     });
   }
 
@@ -93,17 +91,23 @@ export class FeedComponent implements OnInit {
       nome: 'Route 48',
       celular: '(00) 00000-0000',
       email: 'route48@barbearia.com',
-      password: 'admin123'
+      password: 'admin123',
     };
-    
+
     this.clienteService.save(clienteRoute48).subscribe({
       next: (cliente) => {
         this.post.autor = { id_cliente: cliente.id_cliente || 0, nome: 'Route 48' };
       },
       error: () => {
         this.post.autor = { id_cliente: 1, nome: 'Route 48' }; // Fallback
-      }
+      },
     });
+  }
+
+  getAuthorHandle(p: any): string {
+    const nome = (p.autor?.nome || p.autorNome || 'anonimo') as string;
+
+    return nome.toLowerCase().replace(/\s+/g, ''); // remove espaços
   }
 
   carregarPosts() {
@@ -111,9 +115,9 @@ export class FeedComponent implements OnInit {
       next: (posts) => {
         console.log('Posts carregados:', posts);
         // Garantir que todos os posts tenham curtidas inicializadas
-        this.posts = posts.map(p => ({
+        this.posts = posts.map((p) => ({
           ...p,
-          curtidas: p.curtidas ?? 0
+          curtidas: p.curtidas ?? 0,
         }));
         // Ordenar por data (mais recentes primeiro)
         this.posts.sort((a, b) => {
@@ -128,18 +132,16 @@ export class FeedComponent implements OnInit {
         console.error('Erro ao carregar posts:', error);
         console.error('Status:', error.status);
         console.error('Message:', error.message);
-      }
+      },
     });
   }
-
-
 
   carregarClientes() {
     this.clienteService.findAll().subscribe({
       next: (clientes) => {
         this.clientes = clientes;
       },
-      error: (error) => console.error('Erro ao carregar clientes:', error)
+      error: (error) => console.error('Erro ao carregar clientes:', error),
     });
   }
 
@@ -150,10 +152,11 @@ export class FeedComponent implements OnInit {
     }
 
     const termo = this.termoPesquisa.toLowerCase();
-    this.postsFiltrados = this.posts.filter(p => 
-      p.conteudo?.toLowerCase().includes(termo) ||
-      p.autor?.nome?.toLowerCase().includes(termo) ||
-      p.autorNome?.toLowerCase().includes(termo)
+    this.postsFiltrados = this.posts.filter(
+      (p) =>
+        p.conteudo?.toLowerCase().includes(termo) ||
+        p.autor?.nome?.toLowerCase().includes(termo) ||
+        p.autorNome?.toLowerCase().includes(termo)
     );
   }
 
@@ -174,7 +177,7 @@ export class FeedComponent implements OnInit {
           error: (error) => {
             console.error('Erro ao atualizar post:', error);
             alert('Erro ao atualizar post!');
-          }
+          },
         });
       } else {
         this.postFeedService.save(this.post).subscribe({
@@ -190,19 +193,19 @@ export class FeedComponent implements OnInit {
           error: (error) => {
             console.error('Erro ao publicar post:', error);
             alert('Erro ao publicar post!');
-          }
+          },
         });
       }
     }
   }
-  
+
   editarPost(post: PostFeed) {
     this.post = { ...post };
     this.editandoPost = true;
     this.postEditandoId = post.id_post;
     this.mostrarFormulario = true;
   }
-  
+
   deletarPost(post: PostFeed) {
     if (confirm('Tem certeza que deseja deletar este post?') && post.id_post) {
       this.postFeedService.deleteById(post.id_post).subscribe({
@@ -213,13 +216,11 @@ export class FeedComponent implements OnInit {
         error: (error) => {
           console.error('Erro ao deletar post:', error);
           alert('Erro ao deletar post!');
-        }
+        },
       });
     }
   }
 
-
-  
   cancelarEdicao() {
     this.resetForm();
   }
@@ -233,11 +234,11 @@ export class FeedComponent implements OnInit {
             postAtualizado.curtidas = 0;
           }
           // Atualiza o post na lista
-          const index = this.posts.findIndex(p => p.id_post === post.id_post);
+          const index = this.posts.findIndex((p) => p.id_post === post.id_post);
           if (index !== -1) {
             this.posts[index] = postAtualizado;
             // Atualiza também em postsFiltrados se o post estiver lá
-            const indexFiltrado = this.postsFiltrados.findIndex(p => p.id_post === post.id_post);
+            const indexFiltrado = this.postsFiltrados.findIndex((p) => p.id_post === post.id_post);
             if (indexFiltrado !== -1) {
               this.postsFiltrados[indexFiltrado] = postAtualizado;
             } else {
@@ -248,7 +249,7 @@ export class FeedComponent implements OnInit {
         error: (error) => {
           console.error('Erro ao curtir post:', error);
           alert('Erro ao curtir post!');
-        }
+        },
       });
     }
   }
@@ -265,10 +266,10 @@ export class FeedComponent implements OnInit {
   private validarFormulario(): boolean {
     this.limparErros();
     let valido = true;
-    
+
     if (!this.validarConteudo()) valido = false;
     if (!this.validarAutor()) valido = false;
-    
+
     return valido;
   }
 
@@ -288,4 +289,3 @@ export class FeedComponent implements OnInit {
     return true;
   }
 }
-

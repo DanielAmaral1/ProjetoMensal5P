@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Servico } from '../../model/servicos/servico.model';
+import { Config } from '../../../config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ServicoService {
 
-  private apiUrl = 'http://localhost:8086/api/servicos';
+  private readonly apiUrl = `${Config.BACKEND_URL}/servicos`;
 
   constructor(private http: HttpClient) { }
 

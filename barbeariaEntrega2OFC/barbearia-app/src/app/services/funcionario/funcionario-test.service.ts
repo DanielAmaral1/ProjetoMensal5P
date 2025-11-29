@@ -2,23 +2,23 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Funcionario } from '../../model/funcionarios/funcionario.model';
+import { Config } from '../../../config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FuncionarioTestService {
+  private readonly apiUrl = `${Config.BACKEND_URL}/funcionarios`;
 
-  private apiUrl = 'http://localhost:8086/api/funcionarios';
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   // Headers sem autenticação para teste
   private getHeaders() {
     return {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      })
+        'Access-Control-Allow-Origin': '*',
+      }),
     };
   }
 

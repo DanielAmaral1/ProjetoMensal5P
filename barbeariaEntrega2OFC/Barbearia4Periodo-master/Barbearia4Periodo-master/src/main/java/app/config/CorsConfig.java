@@ -14,8 +14,7 @@ import java.util.List;
 public class CorsConfig implements WebMvcConfigurer {
 
     private static final List<String> ALLOWED_ORIGINS = List.of(
-            "http://localhost:4200",
-            "http://localhost:4300"
+            "http://localhost:4200"
     );
 
     @Override

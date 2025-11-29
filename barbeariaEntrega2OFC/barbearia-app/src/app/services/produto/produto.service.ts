@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Produto } from '../../model/produtos/produto.model';
+import { Config } from '../../../config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProdutoService {
+  private readonly apiUrl = `${Config.BACKEND_URL}/produtos`;
 
-  private apiUrl = 'http://localhost:8086/api/produtos';
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   save(produto: Produto): Observable<Produto> {
     return this.http.post<Produto>(this.apiUrl, produto);
