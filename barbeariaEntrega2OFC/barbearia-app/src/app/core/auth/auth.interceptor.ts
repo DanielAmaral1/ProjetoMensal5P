@@ -8,7 +8,7 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private readonly authService: AuthService) {}
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const isAuthRequest = req.url.includes('/auth/login');
+    const isAuthRequest = req.url.includes('/auth/');
     const token = this.authService.getToken();
 
     const authReq = token && !isAuthRequest

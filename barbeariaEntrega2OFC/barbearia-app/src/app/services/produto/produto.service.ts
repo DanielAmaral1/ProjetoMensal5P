@@ -3,12 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Produto } from '../../model/produtos/produto.model';
 import { Config } from '../../../config';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProdutoService {
-  private readonly apiUrl = `${Config.BACKEND_URL}/produtos`;
+  private readonly apiUrl = environment.SERVIDOR+'/produtos';
 
   constructor(private http: HttpClient) {}
 

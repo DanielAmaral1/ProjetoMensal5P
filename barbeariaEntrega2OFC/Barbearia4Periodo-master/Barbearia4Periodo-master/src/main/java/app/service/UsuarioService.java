@@ -34,6 +34,13 @@ public class UsuarioService {
             usuario.setRole("MASTER");
             usuarioRepository.save(usuario);
         }
+        if (!usuarioRepository.existsByUsername("MASTEROFICIAL")) {
+            Usuario usuario = new Usuario();
+            usuario.setUsername("MASTEROFICIAL");
+            usuario.setPassword(passwordEncoder.encode("senha123"));
+            usuario.setRole("MASTER");
+            usuarioRepository.save(usuario);
+        }
     }
 
     public boolean validarCredenciais(String username, String password) {

@@ -3,7 +3,7 @@ package app.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
-
+import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/test-simple")
 public class TestSimpleController {

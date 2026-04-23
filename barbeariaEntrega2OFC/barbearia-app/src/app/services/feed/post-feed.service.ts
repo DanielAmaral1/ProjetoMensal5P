@@ -3,12 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PostFeed, ComentarioFeed } from '../../model/feed/post-feed.model';
 import { Config } from '../../../config';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class PostFeedService {
-  private readonly apiUrl = `${Config.BACKEND_URL}/feed`;
+  private readonly apiUrl = environment.SERVIDOR+'/feed';
 
   constructor(private http: HttpClient) {}
 

@@ -3,12 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Funcionario } from '../../model/funcionarios/funcionario.model';
 import { Config } from '../../../config';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class FuncionarioService {
-  private readonly apiUrl = `${Config.BACKEND_URL}/funcionarios`;
+  private readonly apiUrl = environment.SERVIDOR+'/funcionarios';
 
   constructor(private http: HttpClient) {}
 

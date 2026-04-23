@@ -35,41 +35,63 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
+
+        // 1. Libera preflight (CORS)
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String servletPath = request.getServletPath();
-        if (servletPath.startsWith("/auth/")) {
+        String path = request.getRequestURI();
+
+        System.out.println("JWT FILTER PATH = " + path);
+
+        // 2. Libera autenticação (login/register)
+        if (path.startsWith("/api/auth/")) {
             filterChain.doFilter(request, response);
             return;
         }
 
+        // 3. Pega token
         String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+
             String token = authorizationHeader.substring(7);
+
             try {
                 String username = jwtUtil.extractUsername(token);
+
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
                     if (jwtUtil.isTokenValid(token, username)) {
+
                         List<String> roles = jwtUtil.extractRoles(token);
+
                         System.out.println("JWT Filter - Username: " + username);
                         System.out.println("JWT Filter - Roles: " + roles);
-                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                                username,
-                                null,
-                                roles.stream()
-                                        .map(role -> new SimpleGrantedAuthority(role))
-                                        .collect(Collectors.toList())
+
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        username,
+                                        null,
+                                        roles.stream()
+                                                .map(SimpleGrantedAuthority::new)
+                                                .collect(Collectors.toList())
+                                );
+
+                        authentication.setDetails(
+                                new WebAuthenticationDetailsSource().buildDetails(request)
                         );
-                        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
                         SecurityContextHolder.getContext().setAuthentication(authentication);
+
                         System.out.println("JWT Filter - Authentication set successfully");
                     } else {
-                        System.out.println("JWT Filter - Token invalid for user: " + username);
+                        System.out.println("JWT Filter - Token inválido");
                     }
                 }
+
             } catch (Exception ex) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -81,4 +103,3 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
-

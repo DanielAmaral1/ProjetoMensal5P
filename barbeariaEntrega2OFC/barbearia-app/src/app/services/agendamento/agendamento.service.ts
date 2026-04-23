@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Agendamento } from '../../model/agendamentos/agendamento.model';
 import { Config } from '../../../config';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AgendamentoService {
 
-  private readonly apiUrl = `${Config.BACKEND_URL}/agendamentos`;
+  private readonly apiUrl = environment.SERVIDOR+'/agendamentos';
 
   constructor(private http: HttpClient) { }
 

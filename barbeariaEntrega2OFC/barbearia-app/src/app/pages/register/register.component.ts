@@ -3,6 +3,7 @@ import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Config } from '../../../config';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-register',
@@ -13,7 +14,7 @@ import { Config } from '../../../config';
 export class RegisterComponent {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly apiUrl = `${Config.BACKEND_URL}/auth/register`;
+  private readonly apiUrl = environment.SERVIDOR+'/auth/register';
 
   nome = '';
   celular = '';
