@@ -1,5 +1,6 @@
 package app.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,7 +17,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -36,70 +40,101 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        // 1. Libera preflight (CORS)
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String path = request.getRequestURI();
-
         System.out.println("JWT FILTER PATH = " + path);
 
-        // 2. Libera autenticação (login/register)
-        if (path.startsWith("/api/auth/")) {
+        if (path.contains("/auth/")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // 3. Pega token
         String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-
             String token = authorizationHeader.substring(7);
 
             try {
                 String username = jwtUtil.extractUsername(token);
 
-                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-
-                    if (jwtUtil.isTokenValid(token, username)) {
-
-                        List<String> roles = jwtUtil.extractRoles(token);
-
-                        System.out.println("JWT Filter - Username: " + username);
-                        System.out.println("JWT Filter - Roles: " + roles);
-
-                        UsernamePasswordAuthenticationToken authentication =
-                                new UsernamePasswordAuthenticationToken(
-                                        username,
-                                        null,
-                                        roles.stream()
-                                                .map(SimpleGrantedAuthority::new)
-                                                .collect(Collectors.toList())
-                                );
-
-                        authentication.setDetails(
-                                new WebAuthenticationDetailsSource().buildDetails(request)
-                        );
-
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                        System.out.println("JWT Filter - Authentication set successfully");
-                    } else {
-                        System.out.println("JWT Filter - Token inválido");
-                    }
+                if (username != null && jwtUtil.isTokenValid(token, username)) {
+                    List<String> roles = jwtUtil.extractRoles(token);
+                    setAuthentication(request, username, roles);
+                    System.out.println("JWT Filter - Token próprio válido para: " + username);
+                } else {
+                    tryKeycloakToken(request, token);
                 }
 
             } catch (Exception ex) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                response.getWriter().write("{\"message\":\"Token inválido ou expirado\"}");
-                return;
+                try {
+                    tryKeycloakToken(request, token);
+                } catch (Exception e) {
+                    System.out.println("JWT Filter - Token inválido: " + e.getMessage());
+                }
             }
         }
 
+        System.out.println("Auth antes de continuar: " +
+            SecurityContextHolder.getContext().getAuthentication());
         filterChain.doFilter(request, response);
+    }
+
+    private void tryKeycloakToken(HttpServletRequest request, String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) return;
+
+            String payload = new String(Base64.getUrlDecoder().decode(parts[1]));
+            ObjectMapper mapper = new ObjectMapper();
+            Map<String, Object> claims = mapper.readValue(payload, Map.class);
+
+            String issuer = (String) claims.get("iss");
+            if (issuer == null) return;
+
+            String username = (String) claims.getOrDefault("preferred_username", claims.get("sub"));
+
+            List<String> roles = new ArrayList<>();
+            roles.add("ROLE_KEYCLOAK_USER");
+
+            Map<String, Object> realmAccess = (Map<String, Object>) claims.get("realm_access");
+
+            if (realmAccess != null) {
+                List<?> keycloakRoles = (List<?>) realmAccess.get("roles");
+
+                if (keycloakRoles != null) {
+                    roles = new ArrayList<>();
+                    for (Object r : keycloakRoles) {
+                        String role = r.toString();
+                        if (role.equalsIgnoreCase("Admin")) roles.add("MASTER");
+                        else if (role.equalsIgnoreCase("Limitado")) roles.add("CLIENTE");
+                        else roles.add("ROLE_" + role.toUpperCase());
+                    }
+                    System.out.println("JWT Filter - Keycloak roles mapeadas: " + roles);
+                }
+            }
+
+            setAuthentication(request, username, roles);
+            System.out.println("JWT Filter - Token Keycloak válido para: " + username);
+
+        } catch (Exception e) {
+            System.out.println("JWT Filter - Não é token Keycloak: " + e.getMessage());
+        }
+    }
+
+    private void setAuthentication(HttpServletRequest request, String username, List<String> roles) {
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(
+                        username,
+                        null,
+                        roles.stream()
+                                .map(SimpleGrantedAuthority::new)
+                                .collect(Collectors.toList())
+                );
+        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

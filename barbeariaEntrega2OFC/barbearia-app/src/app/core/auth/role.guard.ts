@@ -12,7 +12,7 @@ export class RoleGuard implements CanActivate {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
-    if (!this.authService.isSessionValid()) {
+    if (!this.authService.getToken()) {
       return this.router.createUrlTree(['/login']);
     }
 

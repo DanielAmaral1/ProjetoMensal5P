@@ -12,10 +12,9 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
-    if (this.authService.isSessionValid()) {
+    if (this.authService.getToken()) {
       return true;
     }
-
     return this.router.createUrlTree(['/login'], {
       queryParams: { returnUrl: state.url }
     });

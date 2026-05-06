@@ -32,13 +32,16 @@ export class AuthService {
   private readonly authenticated = signal(this.hasValidToken());
   readonly authenticatedState: Signal<boolean> = computed(() => this.authenticated());
 
-  login(username: string, password: string): Observable<void> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, { username, password }).pipe(
-      tap(response => this.persistSession(response)),
-      tap(() => this.authenticated.set(true)),
-      map(() => void 0)
-    );
-  }
+    login(username: string, password: string): Observable<void> {
+  return this.http.post<LoginResponse>(`${this.apiUrl}/login`, { username, password }).pipe(
+    tap(response => {
+      console.log('Response received:', response);
+      this.persistSession(response);
+      this.authenticated.set(true);
+    }),
+    map(() => void 0)
+  );
+}
 
   logout(redirect = true): void {
     this.clearSession();
@@ -81,28 +84,17 @@ export class AuthService {
   }
 
   isSessionValid(): boolean {
-    const valid = this.hasValidToken();
-
-    if (!valid) {
-      if (this.authenticated()) {
-        this.clearSession();
-        this.authenticated.set(false);
-      }
-      return false;
-    }
-
-    if (!this.authenticated()) {
-      this.authenticated.set(true);
-    }
-
-    return true;
+    return this.hasValidToken();
   }
 
   isAuthenticated(): boolean {
-    return this.isSessionValid();
-  }
+  return this.authenticated();
+}
 
   private persistSession(response: LoginResponse): void {
+    console.log('Persisting session...', response.token);
+    localStorage.setItem(this.tokenKey, response.token);
+    console.log('Token saved:', localStorage.getItem(this.tokenKey));
     localStorage.setItem(this.tokenKey, response.token);
     localStorage.setItem(this.rolesKey, JSON.stringify(response.roles ?? []));
     localStorage.setItem(this.usernameKey, response.username ?? '');
@@ -162,6 +154,7 @@ export class AuthService {
   }
 
   private clearSession(): void {
+    console.log('CLEAR SESSION CALLED!', new Error().stack);
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.expiresKey);
     localStorage.removeItem(this.rolesKey);

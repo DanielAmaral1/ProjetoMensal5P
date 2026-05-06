@@ -30,8 +30,7 @@ export class LoginComponent {
 
     this.authService.login(this.username, this.password).subscribe({
       next: () => {
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
-        this.router.navigateByUrl(returnUrl);
+        this.router.navigate(['/']);
       },
       error: (error) => {
         const message = error?.error?.message || 'Usuário ou senha inválidos.';

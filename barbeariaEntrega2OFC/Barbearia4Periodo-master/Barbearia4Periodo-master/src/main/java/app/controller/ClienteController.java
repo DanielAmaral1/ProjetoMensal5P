@@ -10,7 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import org.springframework.web.bind.annotation.RestController;
+
 @RestController
 @RequestMapping("/clientes")
 public class ClienteController {
@@ -54,17 +54,13 @@ public class ClienteController {
         return ResponseEntity.noContent().build();
     }
 
-
     @GetMapping("/by-nome")
     public ResponseEntity<List<Cliente>> buscarPorNome(@RequestParam String nome) {
         return ResponseEntity.ok(clienteService.buscarPorNome(nome));
     }
 
-
-
     @GetMapping("/pesquisar")
     public ResponseEntity<List<Cliente>> pesquisarGlobal(@RequestParam String termo) {
         return ResponseEntity.ok(clienteService.pesquisarGlobal(termo));
     }
-
 }
